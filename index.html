@@ -276,26 +276,6 @@
         }
       }
 
-      /* Add this to your existing styles */
-      #imageModal .modal-content {
-        background: transparent;
-        border: none;
-      }
-
-      #imageModal .modal-body {
-        padding: 0;
-        text-align: center;
-      }
-
-      #imageModal .close {
-        opacity: 1;
-        color: #000;
-        font-weight: bold;
-      }
-
-      #imageModal .close:hover {
-        color: #555;
-      }
     </style>
   </head>
   <body>
@@ -1782,62 +1762,6 @@
       </div>
     </div>
 
-    <!-- Add this modal HTML structure right before the closing </body> tag -->
-    <div
-      class="modal fade"
-      id="imageModal"
-      tabindex="-1"
-      role="dialog"
-      aria-hidden="true"
-    >
-      <div
-        class="modal-dialog modal-dialog-centered"
-        style="max-width: 500px"
-        role="document"
-      >
-        <div
-          class="modal-content"
-          style="
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-          "
-        >
-          <button
-            type="button"
-            class="close"
-            data-dismiss="modal"
-            aria-label="Close"
-            style="
-              position: absolute;
-              top: 10px;
-              right: 10px;
-              z-index: 10;
-              background: #fff;
-              border-radius: 50%;
-              width: 28px;
-              height: 28px;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              font-size: 20px;
-              box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-              border: none;
-            "
-          >
-            &times;
-          <!-- </button>
-          <div class="modal-body p-0 text-center">
-            <img
-              src="assets/images/graduation_ceremony.jpg"
-              alt="Graduation Ceremony"
-              style="width: 100%; height: auto"
-            />
-          </div> -->
-        </div>
-      </div>
-    </div>
-
     <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-EV36T6DZHP"></script>
 <script>
@@ -1861,16 +1785,6 @@
     <script src="assets/js/ajaxchimp.min.js"></script>
     <script src="assets/js/custom.js"></script>
     <script>
-      $(document).ready(function () {
-        // Show the modal when page loads
-        $("#imageModal").modal("show");
-
-        // Close button functionality
-        $(".close").click(function () {
-          $("#imageModal").modal("hide");
-        });
-      });
-
       document.addEventListener("DOMContentLoaded", function () {
         fetch(
           "https://app.conext.in/Notifications/api/latest-mccs-notification/"
@@ -1880,9 +1794,17 @@
             if (Array.isArray(data) && data.length > 0 && data[0].poster) {
               const modalIcon = document.getElementById("modalIcon");
 
-              modalIcon.innerHTML = `<img src="${data[0].poster}" alt="Icon" class="img-fluid" />`;
-
-              $("#form").modal("show"); // Show the modal
+              const poster = new Image();
+              poster.alt = "College notification";
+              poster.className = "img-fluid";
+              poster.onload = function () {
+                modalIcon.replaceChildren(poster);
+                $("#form").modal("show");
+              };
+              poster.onerror = function () {
+                console.error("Unable to load the notification poster.");
+              };
+              poster.src = data[0].poster;
             }
           })
           .catch((error) => {
